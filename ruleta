@@ -1,0 +1,107 @@
+<style>
+    /* Estructura limpia y fija compatible con Publish Online */
+    .contenedor-ruleta {
+        position: relative;
+        width: 800px;
+        height: 800px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: pointer;
+    }
+    .marcador {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 15px solid transparent;
+        border-right: 15px solid transparent;
+        border-top: 25px solid #FFFFFF; 
+        z-index: 10;
+    }
+</style>
+
+<div class="contenedor-ruleta">
+    <div class="marcador"></div>
+    <canvas id="ruleta" width="380" height="380"></canvas>
+</div>
+
+<script>
+    const opciones = ["¡CASI!", "REGALO EN COMPRA", "¡CASI!", "REGALO EN COMPRA", "¡CASI", "REGALO EN COMPRA"];
+    const colores = ["#726F70","#272F38", "#726F70","#272F38", "#726F70", "#272F38"];
+    
+    const canvas = document.getElementById("ruleta");
+    const ctx = canvas.getContext("2d");
+    const radio = canvas.width / 2;
+    
+    let anguloActual = 0, velocidad = 0, desaceleracion = 0, girando = false;
+
+    function dibujarRuleta() {
+        const totalOpciones = opciones.length;
+        const arco = (2 * Math.PI) / totalOpciones;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < totalOpciones; i++) {
+            const anguloInicio = anguloActual + i * arco;
+            const anguloFin = anguloInicio + arco;
+
+            ctx.fillStyle = colores[i % colores.length];
+            ctx.beginPath();
+            ctx.moveTo(radio, radio);
+            ctx.arc(radio, radio, radio - 15, anguloInicio, anguloFin);
+            ctx.lineTo(radio, radio);
+            ctx.fill();
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 3; 
+            ctx.stroke();
+
+            ctx.save();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "bold 14px sans-serif";
+            ctx.textAlign = "right";
+            ctx.translate(radio, radio);
+            ctx.rotate(anguloInicio + arco / 2);
+            ctx.fillText(opciones[i], radio - 30, 4);
+            ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(radio, radio, 25, 0, 2 * Math.PI);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = "#272F38";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    function actualizarGiro() {
+        if (velocidad > 0) {
+            anguloActual += velocidad;
+            velocidad -= desaceleracion;
+            if (velocidad <= 0) {
+                velocidad = 0;
+                girando = false;
+            }
+            dibujarRuleta();
+            requestAnimationFrame(actualizarGiro);
+        }
+    }
+
+    canvas.addEventListener("click", () => {
+        if (girando) return;
+        girando = true;
+        velocidad = Math.random() * 0.25 + 0.35; 
+        desaceleracion = Math.random() * 0.002 + 0.0025; 
+        actualizarGiro();
+    });
+
+    // Forzar el renderizado inmediato
+    dibujarRuleta();
+</script>
